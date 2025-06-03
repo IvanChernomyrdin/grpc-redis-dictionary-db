@@ -1,0 +1,410 @@
+syntax = "proto3";
+
+package dictionary;
+
+option go_package = "./proto;proto";
+
+import "google/api/annotations.proto";
+
+service DictionaryService {
+    rpc GetInspectionType(Empty) returns (InspectionTypesListResponse){
+        option (google.api.http) = {
+            get: "/v1/InspectionType"
+        };
+    };
+    rpc GetInspectionDetention(Empty) returns (InspectionDetentionResponse){
+        option (google.api.http) = {
+            get: "/v1/InspectionDetention"
+        };
+    };
+    rpc GetInspectionResults(Empty) returns (InspectionResultsResponse){
+        option (google.api.http) = {
+            get: "/v1/InspectionResults"
+        };
+    };
+    rpc GetMMSIToFlags(Empty) returns (MMSIToFlagsResponse){
+        option (google.api.http) = {
+            get: "/v1/MMSIToFlags"
+        };
+    };
+    rpc GetCallSignToFlags(Empty) returns (CallSignToFlagsResponse){
+        option (google.api.http) = {
+            get: "/v1/CallSignToFlags"
+        };
+    };
+    rpc GetAuthorities(GetAuthority) returns (AuthoritiesListResponse){
+        option (google.api.http) = {
+            get: "/v1/Authorities"
+        };
+    };
+    rpc GetAuthoritiesAll(Empty) returns (AuthoritiesAllListResponse){
+        option (google.api.http) = {
+            get: "/v1/AuthoritiesAll"
+        };
+    };
+    rpc GetInspectors(GetInspector) returns (InspectorsResponse){
+        option (google.api.http) = {
+            get: "/v1/Inspectors"
+        };
+    };
+    rpc GetDistricts(Empty) returns (DistrictsResponse){
+        option (google.api.http) = {
+            get: "/v1/Districts"
+        };
+    };
+    rpc GetPortsForUser(Empty) returns (PortsForUserResponse){
+        option (google.api.http) = {
+            get: "/v1/PortsForUser"
+        };
+    };
+    rpc GetPorts(GetPort) returns (PortsResponse){
+        option (google.api.http) = {
+            get: "/v1/Ports"
+        };
+    };
+    rpc GetFlags(Empty) returns (FlagListResponse){
+        option (google.api.http) = {
+            get: "/v1/Flags"
+        };
+    };
+    rpc GetTypes(Empty) returns (TypesResponse){
+        option (google.api.http) = {
+            get: "/v1/Types"
+        };
+    };
+    rpc GetClasses(Empty) returns (ClassesResponse){
+        option (google.api.http) = {
+            get: "/v1/Classes"
+        };
+    };
+    rpc GetCertificateCodes(Empty) returns (CertificateCodesResponse){
+        option (google.api.http) = {
+            get: "/v1/CertificateCodes"
+        };
+    };
+    rpc GetConventions(Empty) returns (ConventionsListResponse){
+        option (google.api.http) = {
+            get: "/v1/Conventions"
+        };
+    };
+    rpc GetReferences(Empty) returns (ReferencesResponse){
+        option (google.api.http) = {
+            get: "/v1/References"
+        };
+    };
+    rpc GetDeficiencyGroups(GetDeficiencyGroup) returns (DeficiencyGroupsResponse){
+        option (google.api.http) = {
+            get: "/v1/DeficiencyGroups"
+        };
+    };
+    rpc GetDeficiencyCodes(GetDeficiencyCode) returns (DeficiencyCodesResponse){
+        option (google.api.http) = {
+            get: "/v1/DeficiencyCodes"
+        };
+    };
+    rpc GetDeficiencyActions(GetDeficiencyAction) returns (DeficiencyActionsResponse){
+        option (google.api.http) = {
+            get: "/v1/DeficiencyActions"
+        };
+    };
+    rpc GetDistrictsUser(GetDistrictUser) returns (DistrictsUserResponse){
+        option (google.api.http) = {
+            get: "/v1/DistrictsUser"
+        };
+    };
+    rpc GetAnnex2Items(Empty) returns (Annex2ItemsResponse){
+        option (google.api.http) = {
+            get: "/v1/Annex2Items"
+        };
+    };
+    rpc GetCic(Empty) returns (CicResponse){
+        option (google.api.http) = {
+            get: "/v1/Cic"
+        };
+    };
+    rpc GetFic(Empty) returns (FicResponse){
+        option (google.api.http) = {
+            get: "/v1/Fic"
+        };
+    };
+    rpc GetECertificateStatuses(Empty) returns (ECertificateStatusesResponse){
+        option (google.api.http) = {
+            get: "/v1/ECertificateStatuses"
+        };
+    };
+}
+
+
+
+message Empty {}  // Пустой запрос
+
+message InspectionTypes {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+    string PhotosActive = 4;
+}
+message InspectionTypesListResponse {
+    repeated InspectionTypes items = 1;
+}
+
+message InspectionDetention {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+}
+message InspectionDetentionResponse {
+    repeated InspectionDetention items = 1;
+}
+
+message InspectionResults {
+    string Code = 1;
+    string Name = 2;
+}
+message InspectionResultsResponse {
+    repeated InspectionResults items = 1;
+}
+
+message MMSIToFlags {
+    string FlagCode = 1;
+    int64 MID = 2;
+}
+message MMSIToFlagsResponse {
+    repeated MMSIToFlags items = 1;
+}
+
+message CallSignToFlags {
+    string FlagCode = 1;
+    string CallSignSeries = 2;
+    string LowerLimit = 3;
+    string UpperLimit = 4;
+}
+message CallSignToFlagsResponse {
+    repeated CallSignToFlags items = 1;
+}
+
+message GetAuthority {
+    string Login = 1;
+}
+message Authorities {
+    int32 ID = 1;
+    string Code = 2;
+    string Name = 3;
+    string MOU = 4;
+    string Inherit = 5;
+    string Status = 6;
+}
+message AuthoritiesListResponse {
+    repeated Authorities items = 1;
+}
+
+message GetAuthoritiesAll {
+    int32 ID = 1;
+    string Code = 2;
+    string Name = 3;
+    string MOU = 4;
+}
+message AuthoritiesAllListResponse {
+    repeated GetAuthoritiesAll items = 1;
+}
+
+message GetInspector {
+    string Login = 1;
+}
+message GetInspectors {
+    int32 IDport = 1;
+    int32 ID = 2;
+    string Name = 3;
+    string District = 4;
+    string Code = 5;
+    string Name3 = 6;
+    string Active = 7;
+}
+message InspectorsResponse {
+    repeated GetInspectors items = 1;
+}
+
+message Districts {
+    string ID = 1;
+    string Name = 2;
+    string MOU = 3;
+    string Country = 4;
+    string Active = 5;
+}
+message DistrictsResponse {
+    repeated Districts items = 1;
+}
+
+message PortsForUser {
+    string ID = 1;
+    string Code = 2;
+    string Name = 3;
+    string MOU = 4;
+    string Country = 5;
+    string District = 6;
+    string Active = 7;
+}
+message PortsForUserResponse {
+    repeated PortsForUser items = 1;
+}
+
+message GetPort {
+    string Login = 1;
+}
+message GetPorts {
+    int32 ID = 1;
+    string Code = 2;
+    string Name = 3;
+    string MOU = 4;
+    string Country = 5;
+    string District = 6;
+    string Inherit = 7;
+    string Active = 8;
+}
+message PortsResponse {
+    repeated GetPorts items = 1;
+}
+
+message Flag {
+    int32 ID = 1;
+    string Code = 2;
+    string Name = 3;
+    string Active = 4;
+}
+message FlagListResponse {
+    repeated Flag items = 1;
+}
+
+message Type {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+}
+message TypesResponse {
+    repeated Type items = 1;
+}
+
+message Classes {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+}
+message ClassesResponse {
+    repeated Classes items = 1;
+}
+
+message CertificateCode {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+}
+message CertificateCodesResponse {
+    repeated CertificateCode items = 1;
+}
+
+message Conventions {
+    string Code = 1;
+    string Name = 2;
+}
+message ConventionsListResponse {
+    repeated Conventions items = 1;
+}
+
+message Reference {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+}
+message ReferencesResponse {
+    repeated Reference items = 1;
+}
+
+message GetDeficiencyGroup{
+       string Login = 1;
+}
+message DeficiencyGroup {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+}
+message DeficiencyGroupsResponse {
+    repeated DeficiencyGroup items = 1;
+}
+
+message GetDeficiencyCode{
+       string Login = 1;
+}
+message DeficiencyCode {
+    string Code = 1;
+    string Name = 2;
+    string DefaultConvention = 3;
+    string Convention1 = 4;
+    string Convention2 = 5;
+    string Convention3 = 6;
+    string Active = 7;
+}
+message DeficiencyCodesResponse {
+    repeated DeficiencyCode items = 1;
+}
+
+message GetDeficiencyAction{
+       string Login = 1;
+}
+message DeficiencyAction {
+    string Code = 1;
+    string Name = 2;
+    string Active = 3;
+}
+message DeficiencyActionsResponse {
+    repeated DeficiencyAction items = 1;
+}
+
+message GetDistrictUser{
+       string Login = 1;
+}
+message DistrictsUser {
+    int32 ID = 1;
+    string Name = 2;
+    string Country = 3;
+    string Office = 4;
+}
+message DistrictsUserResponse {
+    repeated DistrictsUser items = 1;
+}
+
+message Annex2Items {
+    string Group = 1;
+    string Item = 2;
+    string Name = 3;
+}
+message Annex2ItemsResponse {
+    repeated Annex2Items items = 1;
+}
+
+message Cic {
+    string ID = 1;
+    string Name = 2;
+    string From = 3;
+    string To = 4;
+}
+message CicResponse {
+    repeated Cic items = 1;
+}
+
+message Fic {
+    string ID = 1;
+    string Name = 2;
+    string From = 3;
+    string To = 4;
+}
+message FicResponse {
+    repeated Fic items = 1;
+}
+
+message ECertificateStatus {
+    string Code = 1;
+    string Name = 2;
+}
+message ECertificateStatusesResponse {
+    repeated ECertificateStatus items = 1;
+}
