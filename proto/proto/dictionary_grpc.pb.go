@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.5.1
 // - protoc             v6.31.0
-// source: dictionary.proto
+// source: proto/dictionary.proto
 
 package proto
 
@@ -19,62 +19,50 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DictionaryService_GetInspectionType_FullMethodName       = "/dictionary.DictionaryService/GetInspectionType"
-	DictionaryService_GetInspectionDetention_FullMethodName  = "/dictionary.DictionaryService/GetInspectionDetention"
-	DictionaryService_GetInspectionResults_FullMethodName    = "/dictionary.DictionaryService/GetInspectionResults"
-	DictionaryService_GetMMSIToFlags_FullMethodName          = "/dictionary.DictionaryService/GetMMSIToFlags"
-	DictionaryService_GetCallSignToFlags_FullMethodName      = "/dictionary.DictionaryService/GetCallSignToFlags"
-	DictionaryService_GetAuthorities_FullMethodName          = "/dictionary.DictionaryService/GetAuthorities"
-	DictionaryService_GetAuthoritiesAll_FullMethodName       = "/dictionary.DictionaryService/GetAuthoritiesAll"
-	DictionaryService_GetInspectors_FullMethodName           = "/dictionary.DictionaryService/GetInspectors"
-	DictionaryService_GetDistricts_FullMethodName            = "/dictionary.DictionaryService/GetDistricts"
-	DictionaryService_GetPortsForUser_FullMethodName         = "/dictionary.DictionaryService/GetPortsForUser"
-	DictionaryService_GetPorts_FullMethodName                = "/dictionary.DictionaryService/GetPorts"
-	DictionaryService_GetFlags_FullMethodName                = "/dictionary.DictionaryService/GetFlags"
-	DictionaryService_GetTypes_FullMethodName                = "/dictionary.DictionaryService/GetTypes"
-	DictionaryService_GetClasses_FullMethodName              = "/dictionary.DictionaryService/GetClasses"
-	DictionaryService_GetCertificateCodes_FullMethodName     = "/dictionary.DictionaryService/GetCertificateCodes"
-	DictionaryService_GetConventions_FullMethodName          = "/dictionary.DictionaryService/GetConventions"
-	DictionaryService_GetReferences_FullMethodName           = "/dictionary.DictionaryService/GetReferences"
-	DictionaryService_GetDeficiencyGroups_FullMethodName     = "/dictionary.DictionaryService/GetDeficiencyGroups"
-	DictionaryService_GetDeficiencyCodes_FullMethodName      = "/dictionary.DictionaryService/GetDeficiencyCodes"
-	DictionaryService_GetDeficiencyActions_FullMethodName    = "/dictionary.DictionaryService/GetDeficiencyActions"
-	DictionaryService_GetDistrictsUser_FullMethodName        = "/dictionary.DictionaryService/GetDistrictsUser"
-	DictionaryService_GetAnnex2Items_FullMethodName          = "/dictionary.DictionaryService/GetAnnex2Items"
-	DictionaryService_GetCic_FullMethodName                  = "/dictionary.DictionaryService/GetCic"
-	DictionaryService_GetFic_FullMethodName                  = "/dictionary.DictionaryService/GetFic"
-	DictionaryService_GetECertificateStatuses_FullMethodName = "/dictionary.DictionaryService/GetECertificateStatuses"
+	DictionaryService_GetAuthorities_FullMethodName       = "/dictionary.DictionaryService/GetAuthorities"
+	DictionaryService_GetAuthoritiesAll_FullMethodName    = "/dictionary.DictionaryService/GetAuthoritiesAll"
+	DictionaryService_GetDistricts_FullMethodName         = "/dictionary.DictionaryService/GetDistricts"
+	DictionaryService_GetPortsAll_FullMethodName          = "/dictionary.DictionaryService/GetPortsAll"
+	DictionaryService_GetPorts_FullMethodName             = "/dictionary.DictionaryService/GetPorts"
+	DictionaryService_GetFlags_FullMethodName             = "/dictionary.DictionaryService/GetFlags"
+	DictionaryService_GetInspectors_FullMethodName        = "/dictionary.DictionaryService/GetInspectors"
+	DictionaryService_GetTypes_FullMethodName             = "/dictionary.DictionaryService/GetTypes"
+	DictionaryService_GetAreas_FullMethodName             = "/dictionary.DictionaryService/GetAreas"
+	DictionaryService_GetClasses_FullMethodName           = "/dictionary.DictionaryService/GetClasses"
+	DictionaryService_GetCertificateCodes_FullMethodName  = "/dictionary.DictionaryService/GetCertificateCodes"
+	DictionaryService_GetConventions_FullMethodName       = "/dictionary.DictionaryService/GetConventions"
+	DictionaryService_GetReferences_FullMethodName        = "/dictionary.DictionaryService/GetReferences"
+	DictionaryService_GetDeficiencyGroups_FullMethodName  = "/dictionary.DictionaryService/GetDeficiencyGroups"
+	DictionaryService_GetDeficiencyCodes_FullMethodName   = "/dictionary.DictionaryService/GetDeficiencyCodes"
+	DictionaryService_GetDeficiencyActions_FullMethodName = "/dictionary.DictionaryService/GetDeficiencyActions"
+	DictionaryService_GetCic_FullMethodName               = "/dictionary.DictionaryService/GetCic"
+	DictionaryService_GetInspectionActions_FullMethodName = "/dictionary.DictionaryService/GetInspectionActions"
+	DictionaryService_GetUserPorts_FullMethodName         = "/dictionary.DictionaryService/GetUserPorts"
 )
 
 // DictionaryServiceClient is the client API for DictionaryService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DictionaryServiceClient interface {
-	GetInspectionType(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionTypesListResponse, error)
-	GetInspectionDetention(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionDetentionResponse, error)
-	GetInspectionResults(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionResultsResponse, error)
-	GetMMSIToFlags(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*MMSIToFlagsResponse, error)
-	GetCallSignToFlags(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*CallSignToFlagsResponse, error)
 	GetAuthorities(ctx context.Context, in *GetAuthority, opts ...grpc.CallOption) (*AuthoritiesListResponse, error)
 	GetAuthoritiesAll(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*AuthoritiesAllListResponse, error)
-	GetInspectors(ctx context.Context, in *GetInspector, opts ...grpc.CallOption) (*InspectorsResponse, error)
 	GetDistricts(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DistrictsResponse, error)
-	GetPortsForUser(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*PortsForUserResponse, error)
+	GetPortsAll(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*PortsAllResponse, error)
 	GetPorts(ctx context.Context, in *GetPort, opts ...grpc.CallOption) (*PortsResponse, error)
 	GetFlags(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*FlagListResponse, error)
+	GetInspectors(ctx context.Context, in *GetInspector, opts ...grpc.CallOption) (*InspectorsResponse, error)
 	GetTypes(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*TypesResponse, error)
+	GetAreas(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*AreasResponse, error)
 	GetClasses(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*ClassesResponse, error)
 	GetCertificateCodes(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*CertificateCodesResponse, error)
 	GetConventions(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*ConventionsListResponse, error)
 	GetReferences(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*ReferencesResponse, error)
-	GetDeficiencyGroups(ctx context.Context, in *GetDeficiencyGroup, opts ...grpc.CallOption) (*DeficiencyGroupsResponse, error)
-	GetDeficiencyCodes(ctx context.Context, in *GetDeficiencyCode, opts ...grpc.CallOption) (*DeficiencyCodesResponse, error)
-	GetDeficiencyActions(ctx context.Context, in *GetDeficiencyAction, opts ...grpc.CallOption) (*DeficiencyActionsResponse, error)
-	GetDistrictsUser(ctx context.Context, in *GetDistrictUser, opts ...grpc.CallOption) (*DistrictsUserResponse, error)
-	GetAnnex2Items(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Annex2ItemsResponse, error)
+	GetDeficiencyGroups(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DeficiencyGroupsResponse, error)
+	GetDeficiencyCodes(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DeficiencyCodesResponse, error)
+	GetDeficiencyActions(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DeficiencyActionsResponse, error)
 	GetCic(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*CicResponse, error)
-	GetFic(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*FicResponse, error)
-	GetECertificateStatuses(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*ECertificateStatusesResponse, error)
+	GetInspectionActions(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionActionsResponse, error)
+	GetUserPorts(ctx context.Context, in *UserPortsName, opts ...grpc.CallOption) (*UserPortsResponse, error)
 }
 
 type dictionaryServiceClient struct {
@@ -83,56 +71,6 @@ type dictionaryServiceClient struct {
 
 func NewDictionaryServiceClient(cc grpc.ClientConnInterface) DictionaryServiceClient {
 	return &dictionaryServiceClient{cc}
-}
-
-func (c *dictionaryServiceClient) GetInspectionType(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionTypesListResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InspectionTypesListResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetInspectionType_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *dictionaryServiceClient) GetInspectionDetention(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionDetentionResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InspectionDetentionResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetInspectionDetention_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *dictionaryServiceClient) GetInspectionResults(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionResultsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InspectionResultsResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetInspectionResults_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *dictionaryServiceClient) GetMMSIToFlags(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*MMSIToFlagsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(MMSIToFlagsResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetMMSIToFlags_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *dictionaryServiceClient) GetCallSignToFlags(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*CallSignToFlagsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CallSignToFlagsResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetCallSignToFlags_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
 }
 
 func (c *dictionaryServiceClient) GetAuthorities(ctx context.Context, in *GetAuthority, opts ...grpc.CallOption) (*AuthoritiesListResponse, error) {
@@ -155,16 +93,6 @@ func (c *dictionaryServiceClient) GetAuthoritiesAll(ctx context.Context, in *Emp
 	return out, nil
 }
 
-func (c *dictionaryServiceClient) GetInspectors(ctx context.Context, in *GetInspector, opts ...grpc.CallOption) (*InspectorsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InspectorsResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetInspectors_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *dictionaryServiceClient) GetDistricts(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DistrictsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DistrictsResponse)
@@ -175,10 +103,10 @@ func (c *dictionaryServiceClient) GetDistricts(ctx context.Context, in *Empty, o
 	return out, nil
 }
 
-func (c *dictionaryServiceClient) GetPortsForUser(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*PortsForUserResponse, error) {
+func (c *dictionaryServiceClient) GetPortsAll(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*PortsAllResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PortsForUserResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetPortsForUser_FullMethodName, in, out, cOpts...)
+	out := new(PortsAllResponse)
+	err := c.cc.Invoke(ctx, DictionaryService_GetPortsAll_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -205,10 +133,30 @@ func (c *dictionaryServiceClient) GetFlags(ctx context.Context, in *Empty, opts 
 	return out, nil
 }
 
+func (c *dictionaryServiceClient) GetInspectors(ctx context.Context, in *GetInspector, opts ...grpc.CallOption) (*InspectorsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(InspectorsResponse)
+	err := c.cc.Invoke(ctx, DictionaryService_GetInspectors_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *dictionaryServiceClient) GetTypes(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*TypesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(TypesResponse)
 	err := c.cc.Invoke(ctx, DictionaryService_GetTypes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dictionaryServiceClient) GetAreas(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*AreasResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(AreasResponse)
+	err := c.cc.Invoke(ctx, DictionaryService_GetAreas_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -255,7 +203,7 @@ func (c *dictionaryServiceClient) GetReferences(ctx context.Context, in *Empty, 
 	return out, nil
 }
 
-func (c *dictionaryServiceClient) GetDeficiencyGroups(ctx context.Context, in *GetDeficiencyGroup, opts ...grpc.CallOption) (*DeficiencyGroupsResponse, error) {
+func (c *dictionaryServiceClient) GetDeficiencyGroups(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DeficiencyGroupsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeficiencyGroupsResponse)
 	err := c.cc.Invoke(ctx, DictionaryService_GetDeficiencyGroups_FullMethodName, in, out, cOpts...)
@@ -265,7 +213,7 @@ func (c *dictionaryServiceClient) GetDeficiencyGroups(ctx context.Context, in *G
 	return out, nil
 }
 
-func (c *dictionaryServiceClient) GetDeficiencyCodes(ctx context.Context, in *GetDeficiencyCode, opts ...grpc.CallOption) (*DeficiencyCodesResponse, error) {
+func (c *dictionaryServiceClient) GetDeficiencyCodes(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DeficiencyCodesResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeficiencyCodesResponse)
 	err := c.cc.Invoke(ctx, DictionaryService_GetDeficiencyCodes_FullMethodName, in, out, cOpts...)
@@ -275,30 +223,10 @@ func (c *dictionaryServiceClient) GetDeficiencyCodes(ctx context.Context, in *Ge
 	return out, nil
 }
 
-func (c *dictionaryServiceClient) GetDeficiencyActions(ctx context.Context, in *GetDeficiencyAction, opts ...grpc.CallOption) (*DeficiencyActionsResponse, error) {
+func (c *dictionaryServiceClient) GetDeficiencyActions(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*DeficiencyActionsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeficiencyActionsResponse)
 	err := c.cc.Invoke(ctx, DictionaryService_GetDeficiencyActions_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *dictionaryServiceClient) GetDistrictsUser(ctx context.Context, in *GetDistrictUser, opts ...grpc.CallOption) (*DistrictsUserResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DistrictsUserResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetDistrictsUser_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *dictionaryServiceClient) GetAnnex2Items(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Annex2ItemsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Annex2ItemsResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetAnnex2Items_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -315,20 +243,20 @@ func (c *dictionaryServiceClient) GetCic(ctx context.Context, in *Empty, opts ..
 	return out, nil
 }
 
-func (c *dictionaryServiceClient) GetFic(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*FicResponse, error) {
+func (c *dictionaryServiceClient) GetInspectionActions(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*InspectionActionsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(FicResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetFic_FullMethodName, in, out, cOpts...)
+	out := new(InspectionActionsResponse)
+	err := c.cc.Invoke(ctx, DictionaryService_GetInspectionActions_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *dictionaryServiceClient) GetECertificateStatuses(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*ECertificateStatusesResponse, error) {
+func (c *dictionaryServiceClient) GetUserPorts(ctx context.Context, in *UserPortsName, opts ...grpc.CallOption) (*UserPortsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ECertificateStatusesResponse)
-	err := c.cc.Invoke(ctx, DictionaryService_GetECertificateStatuses_FullMethodName, in, out, cOpts...)
+	out := new(UserPortsResponse)
+	err := c.cc.Invoke(ctx, DictionaryService_GetUserPorts_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -339,31 +267,25 @@ func (c *dictionaryServiceClient) GetECertificateStatuses(ctx context.Context, i
 // All implementations must embed UnimplementedDictionaryServiceServer
 // for forward compatibility.
 type DictionaryServiceServer interface {
-	GetInspectionType(context.Context, *Empty) (*InspectionTypesListResponse, error)
-	GetInspectionDetention(context.Context, *Empty) (*InspectionDetentionResponse, error)
-	GetInspectionResults(context.Context, *Empty) (*InspectionResultsResponse, error)
-	GetMMSIToFlags(context.Context, *Empty) (*MMSIToFlagsResponse, error)
-	GetCallSignToFlags(context.Context, *Empty) (*CallSignToFlagsResponse, error)
 	GetAuthorities(context.Context, *GetAuthority) (*AuthoritiesListResponse, error)
 	GetAuthoritiesAll(context.Context, *Empty) (*AuthoritiesAllListResponse, error)
-	GetInspectors(context.Context, *GetInspector) (*InspectorsResponse, error)
 	GetDistricts(context.Context, *Empty) (*DistrictsResponse, error)
-	GetPortsForUser(context.Context, *Empty) (*PortsForUserResponse, error)
+	GetPortsAll(context.Context, *Empty) (*PortsAllResponse, error)
 	GetPorts(context.Context, *GetPort) (*PortsResponse, error)
 	GetFlags(context.Context, *Empty) (*FlagListResponse, error)
+	GetInspectors(context.Context, *GetInspector) (*InspectorsResponse, error)
 	GetTypes(context.Context, *Empty) (*TypesResponse, error)
+	GetAreas(context.Context, *Empty) (*AreasResponse, error)
 	GetClasses(context.Context, *Empty) (*ClassesResponse, error)
 	GetCertificateCodes(context.Context, *Empty) (*CertificateCodesResponse, error)
 	GetConventions(context.Context, *Empty) (*ConventionsListResponse, error)
 	GetReferences(context.Context, *Empty) (*ReferencesResponse, error)
-	GetDeficiencyGroups(context.Context, *GetDeficiencyGroup) (*DeficiencyGroupsResponse, error)
-	GetDeficiencyCodes(context.Context, *GetDeficiencyCode) (*DeficiencyCodesResponse, error)
-	GetDeficiencyActions(context.Context, *GetDeficiencyAction) (*DeficiencyActionsResponse, error)
-	GetDistrictsUser(context.Context, *GetDistrictUser) (*DistrictsUserResponse, error)
-	GetAnnex2Items(context.Context, *Empty) (*Annex2ItemsResponse, error)
+	GetDeficiencyGroups(context.Context, *Empty) (*DeficiencyGroupsResponse, error)
+	GetDeficiencyCodes(context.Context, *Empty) (*DeficiencyCodesResponse, error)
+	GetDeficiencyActions(context.Context, *Empty) (*DeficiencyActionsResponse, error)
 	GetCic(context.Context, *Empty) (*CicResponse, error)
-	GetFic(context.Context, *Empty) (*FicResponse, error)
-	GetECertificateStatuses(context.Context, *Empty) (*ECertificateStatusesResponse, error)
+	GetInspectionActions(context.Context, *Empty) (*InspectionActionsResponse, error)
+	GetUserPorts(context.Context, *UserPortsName) (*UserPortsResponse, error)
 	mustEmbedUnimplementedDictionaryServiceServer()
 }
 
@@ -374,35 +296,17 @@ type DictionaryServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedDictionaryServiceServer struct{}
 
-func (UnimplementedDictionaryServiceServer) GetInspectionType(context.Context, *Empty) (*InspectionTypesListResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetInspectionType not implemented")
-}
-func (UnimplementedDictionaryServiceServer) GetInspectionDetention(context.Context, *Empty) (*InspectionDetentionResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetInspectionDetention not implemented")
-}
-func (UnimplementedDictionaryServiceServer) GetInspectionResults(context.Context, *Empty) (*InspectionResultsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetInspectionResults not implemented")
-}
-func (UnimplementedDictionaryServiceServer) GetMMSIToFlags(context.Context, *Empty) (*MMSIToFlagsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetMMSIToFlags not implemented")
-}
-func (UnimplementedDictionaryServiceServer) GetCallSignToFlags(context.Context, *Empty) (*CallSignToFlagsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetCallSignToFlags not implemented")
-}
 func (UnimplementedDictionaryServiceServer) GetAuthorities(context.Context, *GetAuthority) (*AuthoritiesListResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAuthorities not implemented")
 }
 func (UnimplementedDictionaryServiceServer) GetAuthoritiesAll(context.Context, *Empty) (*AuthoritiesAllListResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetAuthoritiesAll not implemented")
 }
-func (UnimplementedDictionaryServiceServer) GetInspectors(context.Context, *GetInspector) (*InspectorsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetInspectors not implemented")
-}
 func (UnimplementedDictionaryServiceServer) GetDistricts(context.Context, *Empty) (*DistrictsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDistricts not implemented")
 }
-func (UnimplementedDictionaryServiceServer) GetPortsForUser(context.Context, *Empty) (*PortsForUserResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetPortsForUser not implemented")
+func (UnimplementedDictionaryServiceServer) GetPortsAll(context.Context, *Empty) (*PortsAllResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetPortsAll not implemented")
 }
 func (UnimplementedDictionaryServiceServer) GetPorts(context.Context, *GetPort) (*PortsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetPorts not implemented")
@@ -410,8 +314,14 @@ func (UnimplementedDictionaryServiceServer) GetPorts(context.Context, *GetPort) 
 func (UnimplementedDictionaryServiceServer) GetFlags(context.Context, *Empty) (*FlagListResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetFlags not implemented")
 }
+func (UnimplementedDictionaryServiceServer) GetInspectors(context.Context, *GetInspector) (*InspectorsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetInspectors not implemented")
+}
 func (UnimplementedDictionaryServiceServer) GetTypes(context.Context, *Empty) (*TypesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetTypes not implemented")
+}
+func (UnimplementedDictionaryServiceServer) GetAreas(context.Context, *Empty) (*AreasResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetAreas not implemented")
 }
 func (UnimplementedDictionaryServiceServer) GetClasses(context.Context, *Empty) (*ClassesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetClasses not implemented")
@@ -425,29 +335,23 @@ func (UnimplementedDictionaryServiceServer) GetConventions(context.Context, *Emp
 func (UnimplementedDictionaryServiceServer) GetReferences(context.Context, *Empty) (*ReferencesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetReferences not implemented")
 }
-func (UnimplementedDictionaryServiceServer) GetDeficiencyGroups(context.Context, *GetDeficiencyGroup) (*DeficiencyGroupsResponse, error) {
+func (UnimplementedDictionaryServiceServer) GetDeficiencyGroups(context.Context, *Empty) (*DeficiencyGroupsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDeficiencyGroups not implemented")
 }
-func (UnimplementedDictionaryServiceServer) GetDeficiencyCodes(context.Context, *GetDeficiencyCode) (*DeficiencyCodesResponse, error) {
+func (UnimplementedDictionaryServiceServer) GetDeficiencyCodes(context.Context, *Empty) (*DeficiencyCodesResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDeficiencyCodes not implemented")
 }
-func (UnimplementedDictionaryServiceServer) GetDeficiencyActions(context.Context, *GetDeficiencyAction) (*DeficiencyActionsResponse, error) {
+func (UnimplementedDictionaryServiceServer) GetDeficiencyActions(context.Context, *Empty) (*DeficiencyActionsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetDeficiencyActions not implemented")
-}
-func (UnimplementedDictionaryServiceServer) GetDistrictsUser(context.Context, *GetDistrictUser) (*DistrictsUserResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetDistrictsUser not implemented")
-}
-func (UnimplementedDictionaryServiceServer) GetAnnex2Items(context.Context, *Empty) (*Annex2ItemsResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetAnnex2Items not implemented")
 }
 func (UnimplementedDictionaryServiceServer) GetCic(context.Context, *Empty) (*CicResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method GetCic not implemented")
 }
-func (UnimplementedDictionaryServiceServer) GetFic(context.Context, *Empty) (*FicResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetFic not implemented")
+func (UnimplementedDictionaryServiceServer) GetInspectionActions(context.Context, *Empty) (*InspectionActionsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetInspectionActions not implemented")
 }
-func (UnimplementedDictionaryServiceServer) GetECertificateStatuses(context.Context, *Empty) (*ECertificateStatusesResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method GetECertificateStatuses not implemented")
+func (UnimplementedDictionaryServiceServer) GetUserPorts(context.Context, *UserPortsName) (*UserPortsResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method GetUserPorts not implemented")
 }
 func (UnimplementedDictionaryServiceServer) mustEmbedUnimplementedDictionaryServiceServer() {}
 func (UnimplementedDictionaryServiceServer) testEmbeddedByValue()                           {}
@@ -468,96 +372,6 @@ func RegisterDictionaryServiceServer(s grpc.ServiceRegistrar, srv DictionaryServ
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&DictionaryService_ServiceDesc, srv)
-}
-
-func _DictionaryService_GetInspectionType_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetInspectionType(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetInspectionType_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetInspectionType(ctx, req.(*Empty))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _DictionaryService_GetInspectionDetention_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetInspectionDetention(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetInspectionDetention_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetInspectionDetention(ctx, req.(*Empty))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _DictionaryService_GetInspectionResults_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetInspectionResults(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetInspectionResults_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetInspectionResults(ctx, req.(*Empty))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _DictionaryService_GetMMSIToFlags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetMMSIToFlags(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetMMSIToFlags_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetMMSIToFlags(ctx, req.(*Empty))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _DictionaryService_GetCallSignToFlags_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetCallSignToFlags(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetCallSignToFlags_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetCallSignToFlags(ctx, req.(*Empty))
-	}
-	return interceptor(ctx, in, info, handler)
 }
 
 func _DictionaryService_GetAuthorities_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -596,24 +410,6 @@ func _DictionaryService_GetAuthoritiesAll_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
-func _DictionaryService_GetInspectors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetInspector)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetInspectors(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetInspectors_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetInspectors(ctx, req.(*GetInspector))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _DictionaryService_GetDistricts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Empty)
 	if err := dec(in); err != nil {
@@ -632,20 +428,20 @@ func _DictionaryService_GetDistricts_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
-func _DictionaryService_GetPortsForUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _DictionaryService_GetPortsAll_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetPortsForUser(ctx, in)
+		return srv.(DictionaryServiceServer).GetPortsAll(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: DictionaryService_GetPortsForUser_FullMethodName,
+		FullMethod: DictionaryService_GetPortsAll_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetPortsForUser(ctx, req.(*Empty))
+		return srv.(DictionaryServiceServer).GetPortsAll(ctx, req.(*Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -686,6 +482,24 @@ func _DictionaryService_GetFlags_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DictionaryService_GetInspectors_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetInspector)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DictionaryServiceServer).GetInspectors(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DictionaryService_GetInspectors_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DictionaryServiceServer).GetInspectors(ctx, req.(*GetInspector))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _DictionaryService_GetTypes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Empty)
 	if err := dec(in); err != nil {
@@ -700,6 +514,24 @@ func _DictionaryService_GetTypes_Handler(srv interface{}, ctx context.Context, d
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DictionaryServiceServer).GetTypes(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DictionaryService_GetAreas_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DictionaryServiceServer).GetAreas(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DictionaryService_GetAreas_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DictionaryServiceServer).GetAreas(ctx, req.(*Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -777,7 +609,7 @@ func _DictionaryService_GetReferences_Handler(srv interface{}, ctx context.Conte
 }
 
 func _DictionaryService_GetDeficiencyGroups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetDeficiencyGroup)
+	in := new(Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -789,13 +621,13 @@ func _DictionaryService_GetDeficiencyGroups_Handler(srv interface{}, ctx context
 		FullMethod: DictionaryService_GetDeficiencyGroups_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetDeficiencyGroups(ctx, req.(*GetDeficiencyGroup))
+		return srv.(DictionaryServiceServer).GetDeficiencyGroups(ctx, req.(*Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _DictionaryService_GetDeficiencyCodes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetDeficiencyCode)
+	in := new(Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -807,13 +639,13 @@ func _DictionaryService_GetDeficiencyCodes_Handler(srv interface{}, ctx context.
 		FullMethod: DictionaryService_GetDeficiencyCodes_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetDeficiencyCodes(ctx, req.(*GetDeficiencyCode))
+		return srv.(DictionaryServiceServer).GetDeficiencyCodes(ctx, req.(*Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _DictionaryService_GetDeficiencyActions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetDeficiencyAction)
+	in := new(Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -825,43 +657,7 @@ func _DictionaryService_GetDeficiencyActions_Handler(srv interface{}, ctx contex
 		FullMethod: DictionaryService_GetDeficiencyActions_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetDeficiencyActions(ctx, req.(*GetDeficiencyAction))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _DictionaryService_GetDistrictsUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetDistrictUser)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetDistrictsUser(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetDistrictsUser_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetDistrictsUser(ctx, req.(*GetDistrictUser))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _DictionaryService_GetAnnex2Items_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetAnnex2Items(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DictionaryService_GetAnnex2Items_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetAnnex2Items(ctx, req.(*Empty))
+		return srv.(DictionaryServiceServer).GetDeficiencyActions(ctx, req.(*Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -884,38 +680,38 @@ func _DictionaryService_GetCic_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
-func _DictionaryService_GetFic_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _DictionaryService_GetInspectionActions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(Empty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetFic(ctx, in)
+		return srv.(DictionaryServiceServer).GetInspectionActions(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: DictionaryService_GetFic_FullMethodName,
+		FullMethod: DictionaryService_GetInspectionActions_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetFic(ctx, req.(*Empty))
+		return srv.(DictionaryServiceServer).GetInspectionActions(ctx, req.(*Empty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _DictionaryService_GetECertificateStatuses_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Empty)
+func _DictionaryService_GetUserPorts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UserPortsName)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(DictionaryServiceServer).GetECertificateStatuses(ctx, in)
+		return srv.(DictionaryServiceServer).GetUserPorts(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: DictionaryService_GetECertificateStatuses_FullMethodName,
+		FullMethod: DictionaryService_GetUserPorts_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DictionaryServiceServer).GetECertificateStatuses(ctx, req.(*Empty))
+		return srv.(DictionaryServiceServer).GetUserPorts(ctx, req.(*UserPortsName))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -928,26 +724,6 @@ var DictionaryService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*DictionaryServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetInspectionType",
-			Handler:    _DictionaryService_GetInspectionType_Handler,
-		},
-		{
-			MethodName: "GetInspectionDetention",
-			Handler:    _DictionaryService_GetInspectionDetention_Handler,
-		},
-		{
-			MethodName: "GetInspectionResults",
-			Handler:    _DictionaryService_GetInspectionResults_Handler,
-		},
-		{
-			MethodName: "GetMMSIToFlags",
-			Handler:    _DictionaryService_GetMMSIToFlags_Handler,
-		},
-		{
-			MethodName: "GetCallSignToFlags",
-			Handler:    _DictionaryService_GetCallSignToFlags_Handler,
-		},
-		{
 			MethodName: "GetAuthorities",
 			Handler:    _DictionaryService_GetAuthorities_Handler,
 		},
@@ -956,16 +732,12 @@ var DictionaryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _DictionaryService_GetAuthoritiesAll_Handler,
 		},
 		{
-			MethodName: "GetInspectors",
-			Handler:    _DictionaryService_GetInspectors_Handler,
-		},
-		{
 			MethodName: "GetDistricts",
 			Handler:    _DictionaryService_GetDistricts_Handler,
 		},
 		{
-			MethodName: "GetPortsForUser",
-			Handler:    _DictionaryService_GetPortsForUser_Handler,
+			MethodName: "GetPortsAll",
+			Handler:    _DictionaryService_GetPortsAll_Handler,
 		},
 		{
 			MethodName: "GetPorts",
@@ -976,8 +748,16 @@ var DictionaryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _DictionaryService_GetFlags_Handler,
 		},
 		{
+			MethodName: "GetInspectors",
+			Handler:    _DictionaryService_GetInspectors_Handler,
+		},
+		{
 			MethodName: "GetTypes",
 			Handler:    _DictionaryService_GetTypes_Handler,
+		},
+		{
+			MethodName: "GetAreas",
+			Handler:    _DictionaryService_GetAreas_Handler,
 		},
 		{
 			MethodName: "GetClasses",
@@ -1008,26 +788,18 @@ var DictionaryService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _DictionaryService_GetDeficiencyActions_Handler,
 		},
 		{
-			MethodName: "GetDistrictsUser",
-			Handler:    _DictionaryService_GetDistrictsUser_Handler,
-		},
-		{
-			MethodName: "GetAnnex2Items",
-			Handler:    _DictionaryService_GetAnnex2Items_Handler,
-		},
-		{
 			MethodName: "GetCic",
 			Handler:    _DictionaryService_GetCic_Handler,
 		},
 		{
-			MethodName: "GetFic",
-			Handler:    _DictionaryService_GetFic_Handler,
+			MethodName: "GetInspectionActions",
+			Handler:    _DictionaryService_GetInspectionActions_Handler,
 		},
 		{
-			MethodName: "GetECertificateStatuses",
-			Handler:    _DictionaryService_GetECertificateStatuses_Handler,
+			MethodName: "GetUserPorts",
+			Handler:    _DictionaryService_GetUserPorts_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "dictionary.proto",
+	Metadata: "proto/dictionary.proto",
 }

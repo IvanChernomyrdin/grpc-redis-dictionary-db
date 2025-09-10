@@ -13,10 +13,11 @@ import (
 	_ "github.com/denisenkom/go-mssqldb"
 	"github.com/go-redis/redis/v8"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"github.com/rs/cors"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 
-	pb "gRPC_go_Redis/proto"
+	pb "gRPC_go_Redis/proto/proto"
 )
 
 const (
@@ -34,321 +35,9 @@ type server struct {
 	redis *redis.Client
 }
 
-func (s *server) GetInspectionType(ctx context.Context, _ *pb.Empty) (*pb.InspectionTypesListResponse, error) {
-	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "inspectionTypes").Result()
-	if err == redis.Nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-			SELECT 
-				[Type],
-         		[TypeName],
-         		CASE WHEN [Type] = 3 THEN 'no' ELSE 'yes' END,
-		 		CASE WHEN [Type] IN (0, 1) THEN 1 ELSE 0 END
-      		FROM [dbo].[InspectionType]
-		`
-		rows, err := s.db.Query(query)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var inspectionTypes []*pb.InspectionTypes
-		for rows.Next() {
-			var p pb.InspectionTypes
-			if err := rows.Scan(&p.Code, &p.Name, &p.Active, &p.PhotosActive); err != nil {
-				return nil, err
-			}
-			inspectionTypes = append(inspectionTypes, &p)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		inspectionTypesJSON, err := json.Marshal(inspectionTypes)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "inspectionTypes", inspectionTypesJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.InspectionTypesListResponse{Items: inspectionTypes}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var inspectionTypes []*pb.InspectionTypes
-	err = json.Unmarshal([]byte(val), &inspectionTypes)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.InspectionTypesListResponse{Items: inspectionTypes}, nil
-}
-
-func (s *server) GetInspectionDetention(ctx context.Context, _ *pb.Empty) (*pb.InspectionDetentionResponse, error) {
-	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "inspectionDetention").Result()
-	if err == redis.Nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-				SELECT * FROM(
-							SELECT 
-								'Y' as 'Code',
-								'Yes' as 'Name',
-								'yes' as 'Active'
-							UNION
-							SELECT 
-								'N' as 'Code',
-								'No' as 'Name',
-								'yes' as 'Active'
-						) X
-		`
-		rows, err := s.db.Query(query)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var inspectionDetention []*pb.InspectionDetention
-		for rows.Next() {
-			var p pb.InspectionDetention
-			if err := rows.Scan(&p.Code, &p.Name, &p.Active); err != nil {
-				return nil, err
-			}
-			inspectionDetention = append(inspectionDetention, &p)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		inspectionDetentionJSON, err := json.Marshal(inspectionDetention)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "inspectionDetention", inspectionDetentionJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.InspectionDetentionResponse{Items: inspectionDetention}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var inspectionDetention []*pb.InspectionDetention
-	err = json.Unmarshal([]byte(val), &inspectionDetention)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.InspectionDetentionResponse{Items: inspectionDetention}, nil
-}
-
-func (s *server) GetInspectionResults(ctx context.Context, _ *pb.Empty) (*pb.InspectionResultsResponse, error) {
-	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "inspectionResults").Result()
-	if err == redis.Nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-				SELECT * FROM (
-							SELECT '0' 'Code' ,'-- All --' 'Name'
-							UNION ALL
-							SELECT '1' 'Code' ,'with deficiency' 'Name'
-							UNION ALL
-							SELECT '2' 'Code' ,'without deficiency' 'Name'
-							UNION ALL
-							SELECT '3' 'Code' ,'detained' 'Name') X
-		`
-		rows, err := s.db.Query(query)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var inspectionResults []*pb.InspectionResults
-		for rows.Next() {
-			var p pb.InspectionResults
-			if err := rows.Scan(&p.Code, &p.Name); err != nil {
-				return nil, err
-			}
-			inspectionResults = append(inspectionResults, &p)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		inspectionResultJSON, err := json.Marshal(inspectionResults)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "inspectionResults", inspectionResultJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.InspectionResultsResponse{Items: inspectionResults}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var inspectionResults []*pb.InspectionResults
-	err = json.Unmarshal([]byte(val), &inspectionResults)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.InspectionResultsResponse{Items: inspectionResults}, nil
-}
-
-func (s *server) GetMMSIToFlags(ctx context.Context, _ *pb.Empty) (*pb.MMSIToFlagsResponse, error) {
-	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "MMSIToFlags").Result()
-	if err == redis.Nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-            SELECT  
-                [t2].[Code],
-                [t1].[MID]
-            FROM [dbo].[MMSIToFlag] [t1] 
-                INNER JOIN [dbo].[Countries] [t2] ON [t1].[FlagCode] = [t2].[ID]
-        `
-		rows, err := s.db.Query(query)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var MMSIToFlags []*pb.MMSIToFlags
-		for rows.Next() {
-			var p pb.MMSIToFlags
-			if err := rows.Scan(&p.FlagCode, &p.MID); err != nil {
-				return nil, err
-			}
-			MMSIToFlags = append(MMSIToFlags, &p)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		MMSIToFlagsJSON, err := json.Marshal(MMSIToFlags)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "MMSIToFlags", MMSIToFlagsJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.MMSIToFlagsResponse{Items: MMSIToFlags}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var MMSIToFlags []*pb.MMSIToFlags
-	err = json.Unmarshal([]byte(val), &MMSIToFlags)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.MMSIToFlagsResponse{Items: MMSIToFlags}, nil
-}
-
-func (s *server) GetCallSignToFlags(ctx context.Context, _ *pb.Empty) (*pb.CallSignToFlagsResponse, error) {
-	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "CallSignToFlags").Result()
-	if err == redis.Nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-            SELECT  
-				[t2].[Code],
-				[CallSignSeries],
-				[LowerLimit],
-				[UpperLimit]
-  			FROM [dbo].[CallSignToFlag] [t1] 
-				INNER JOIN [dbo].[Countries] [t2] ON [t1].[FlagCode] = [t2].[ID]
-        `
-		rows, err := s.db.Query(query)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var CallSignToFlags []*pb.CallSignToFlags
-		for rows.Next() {
-			var p pb.CallSignToFlags
-			if err := rows.Scan(&p.FlagCode, &p.CallSignSeries, &p.LowerLimit, &p.UpperLimit); err != nil {
-				return nil, err
-			}
-			CallSignToFlags = append(CallSignToFlags, &p)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		CallSignToFlagsJSON, err := json.Marshal(CallSignToFlags)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "CallSignToFlags", CallSignToFlagsJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.CallSignToFlagsResponse{Items: CallSignToFlags}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var CallSignToFlags []*pb.CallSignToFlags
-	err = json.Unmarshal([]byte(val), &CallSignToFlags)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.CallSignToFlagsResponse{Items: CallSignToFlags}, nil
-}
-
 func (s *server) GetAuthorities(ctx context.Context, AuthUserName *pb.GetAuthority) (*pb.AuthoritiesListResponse, error) {
 	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "authorities").Result()
+	val, err := s.redis.Get(ctx, "Authorities").Result()
 	if err == redis.Nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -357,13 +46,12 @@ func (s *server) GetAuthorities(ctx context.Context, AuthUserName *pb.GetAuthori
 				[t1].[Code],
 				[t1].[Name],
 				[t3].[Code],
-				CASE [t4].[Inherit] WHEN 1 THEN 1 ELSE 0 END,
+				CASE [t4].[Inherit] WHEN 1 THEN 1 ELSE 0 END
       		FROM [dbo].[Countries] [t1]
 			INNER JOIN [dbo].[CountriesMOUs] 		[t2] ON [t1].[ID] = [t2].[Country]
 			INNER JOIN [dbo].[MOUs] 				[t3] ON [t2].[MOU] = [t3].[ID]
 			INNER JOIN [dbo].[AccessToAuthorities] 	[t4] ON [t4].[Login] = @Login 
 																AND [t1].[ID] = [t4].[Authority]
-			LEFT JOIN  [dbo].[DistrictAccess] 		[t5] ON [t5].[Flag] = t1.[ID]
 		`
 
 		rows, err := s.db.QueryContext(ctx, query,
@@ -395,7 +83,7 @@ func (s *server) GetAuthorities(ctx context.Context, AuthUserName *pb.GetAuthori
 		}
 
 		// Сохраняем данные в Redis на 10 минут
-		err = s.redis.Set(ctx, "authorities", authoritiesJSON, 10*time.Minute).Err()
+		err = s.redis.Set(ctx, "Authorities", authoritiesJSON, 10*time.Minute).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -419,14 +107,14 @@ func (s *server) GetAuthorities(ctx context.Context, AuthUserName *pb.GetAuthori
 
 func (s *server) GetAuthoritiesAll(ctx context.Context, _ *pb.Empty) (*pb.AuthoritiesAllListResponse, error) {
 	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "AuthoritiesAll").Result()
+	val, err := s.redis.Get(ctx, "Countries").Result()
 	if err == redis.Nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
             SELECT 
 				[t1].[ID],
 				[t1].[Code],
-				[t1].[Name],
+				[t1].[Name]
       		FROM [dbo].[Countries] [t1]
 			WHERE [t1].[ID] != 2000
         `
@@ -456,7 +144,7 @@ func (s *server) GetAuthoritiesAll(ctx context.Context, _ *pb.Empty) (*pb.Author
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "AuthoritiesAll", AuthoritiesAllJSON, 0).Err()
+		err = s.redis.Set(ctx, "Countries", AuthoritiesAllJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -480,7 +168,7 @@ func (s *server) GetAuthoritiesAll(ctx context.Context, _ *pb.Empty) (*pb.Author
 
 func (s *server) GetInspectors(ctx context.Context, AuthUserName *pb.GetInspector) (*pb.InspectorsResponse, error) {
 	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "inspectors").Result()
+	val, err := s.redis.Get(ctx, "Inspectors").Result()
 	if err == redis.Nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -556,7 +244,7 @@ func (s *server) GetInspectors(ctx context.Context, AuthUserName *pb.GetInspecto
 		}
 
 		// Сохраняем данные в Redis на 10 минут
-		err = s.redis.Set(ctx, "inspectors", inspectorsJSON, 10*time.Minute).Err()
+		err = s.redis.Set(ctx, "Inspectors", inspectorsJSON, 10*time.Minute).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -580,11 +268,11 @@ func (s *server) GetInspectors(ctx context.Context, AuthUserName *pb.GetInspecto
 
 func (s *server) GetDistricts(ctx context.Context, _ *pb.Empty) (*pb.DistrictsResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "districts").Result()
+	val, err := s.redis.Get(ctx, "Districts").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
-			SELECT
+			SELECT DISTINCT
 				[t1].[ID],
 				[t1].[Name],
 				[t5].[Code],
@@ -595,6 +283,7 @@ func (s *server) GetDistricts(ctx context.Context, _ *pb.Empty) (*pb.DistrictsRe
 				INNER JOIN [dbo].[PortsMOUs] [t3] ON [t2].[Port] = [t3].[Port]
 				INNER JOIN [dbo].[Ports] [t4] ON [t2].[Port] = [t4].[ID]
 				INNER JOIN [dbo].[MOUs] [t5] ON [t3].[MOU] = [t5].[ID]
+				ORDER BY ID
 		`
 		rows, err := s.db.Query(query)
 		if err != nil {
@@ -622,7 +311,7 @@ func (s *server) GetDistricts(ctx context.Context, _ *pb.Empty) (*pb.DistrictsRe
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "districts", districtsJSON, 0).Err()
+		err = s.redis.Set(ctx, "Districts", districtsJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -644,25 +333,25 @@ func (s *server) GetDistricts(ctx context.Context, _ *pb.Empty) (*pb.DistrictsRe
 	return &pb.DistrictsResponse{Items: districts}, nil
 }
 
-func (s *server) GetPortsForUser(ctx context.Context, _ *pb.Empty) (*pb.PortsForUserResponse, error) {
+func (s *server) GetPortsAll(ctx context.Context, _ *pb.Empty) (*pb.PortsAllResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "PortsForUser").Result()
+	val, err := s.redis.Get(ctx, "PortsAll").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
 			SELECT 
-				t1.[ID],
-				t1.[Code],
-				t1.[Name],
-				t3.[Code],
-				t4.[Code],
-				t5.[District],
-				CASE t1.[Active] WHEN 1 THEN 'yes' ELSE 'no' END
-			FROM [dbo].[Ports] [t1]
-				INNER JOIN [dbo].[PortsMOUs] [t2] ON [t1].[ID] = [t2].[Port]
-				INNER JOIN [dbo].[MOUs] [t3] ON [t2].[MOU] = [t3].[ID]
-				INNER JOIN [dbo].[Countries] [t4] ON [t1].[Country] = [t4].[ID]
-				LEFT  JOIN [dbo].[DistrictsPorts] [t5] ON [t1].[ID] = [t5].[Port]
+				[t1].[ID],
+                [t1].[Code],
+                [t1].[Name],
+                [t3].[Code],
+                [t4].[Code],
+                [t5].[District],
+                CASE [t1].[Active] WHEN 1 THEN 'yes' ELSE 'no' END
+            FROM [dbo].[Ports] [t1]
+                INNER JOIN [dbo].[PortsMOUs] 		[t2] ON [t1].[ID] = [t2].[Port]
+                INNER JOIN [dbo].[MOUs] 			[t3] ON [t2].[MOU] = [t3].[ID]
+                INNER JOIN [dbo].[Countries] 		[t4] ON [t1].[Country] = [t4].[ID]
+                LEFT JOIN  [dbo].[DistrictsPorts] 	[t5] ON [t1].[ID] = [t5].[Port]
 		`
 		rows, err := s.db.Query(query)
 		if err != nil {
@@ -670,9 +359,9 @@ func (s *server) GetPortsForUser(ctx context.Context, _ *pb.Empty) (*pb.PortsFor
 		}
 		defer rows.Close()
 
-		var PortsForUser []*pb.PortsForUser
+		var PortsAll []*pb.PortsAll
 		for rows.Next() {
-			var f pb.PortsForUser
+			var f pb.PortsAll
 			var district sql.NullString
 			if err := rows.Scan(&f.ID, &f.Code, &f.Name, &f.MOU, &f.Country, &district, &f.Active); err != nil {
 				return nil, err
@@ -684,7 +373,7 @@ func (s *server) GetPortsForUser(ctx context.Context, _ *pb.Empty) (*pb.PortsFor
 				f.District = ""
 			}
 
-			PortsForUser = append(PortsForUser, &f)
+			PortsAll = append(PortsAll, &f)
 		}
 
 		if err := rows.Err(); err != nil {
@@ -692,37 +381,37 @@ func (s *server) GetPortsForUser(ctx context.Context, _ *pb.Empty) (*pb.PortsFor
 		}
 
 		// Сериализуем данные в JSON перед сохранением в Redis
-		PortsForUserJSON, err := json.Marshal(PortsForUser)
+		PortsAllJSON, err := json.Marshal(PortsAll)
 		if err != nil {
 			log.Printf("Ошибка при сериализации данных: %v", err)
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "PortsForUser", PortsForUserJSON, 0).Err()
+		err = s.redis.Set(ctx, "PortsAll", PortsAllJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
 
-		return &pb.PortsForUserResponse{Items: PortsForUser}, nil
+		return &pb.PortsAllResponse{Items: PortsAll}, nil
 	} else if err != nil {
 		return nil, err
 	}
 
 	// Данные найдены в кэше, десериализуем их
-	var PortsForUser []*pb.PortsForUser
-	err = json.Unmarshal([]byte(val), &PortsForUser)
+	var PortsAll []*pb.PortsAll
+	err = json.Unmarshal([]byte(val), &PortsAll)
 	if err != nil {
 		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
 		return nil, err
 	}
 
 	// Возвращаем данные из кэша
-	return &pb.PortsForUserResponse{Items: PortsForUser}, nil
+	return &pb.PortsAllResponse{Items: PortsAll}, nil
 }
 
 func (s *server) GetPorts(ctx context.Context, AuthUserName *pb.GetPort) (*pb.PortsResponse, error) {
 	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "ports").Result()
+	val, err := s.redis.Get(ctx, "Ports").Result()
 	if err == redis.Nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -783,7 +472,7 @@ func (s *server) GetPorts(ctx context.Context, AuthUserName *pb.GetPort) (*pb.Po
 		}
 
 		// Сохраняем данные в Redis на 10 минут
-		err = s.redis.Set(ctx, "ports", portsJSON, 10*time.Minute).Err()
+		err = s.redis.Set(ctx, "Ports", portsJSON, 10*time.Minute).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -807,7 +496,7 @@ func (s *server) GetPorts(ctx context.Context, AuthUserName *pb.GetPort) (*pb.Po
 
 func (s *server) GetFlags(ctx context.Context, _ *pb.Empty) (*pb.FlagListResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "flags").Result()
+	val, err := s.redis.Get(ctx, "Countries(Flags)").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -815,9 +504,9 @@ func (s *server) GetFlags(ctx context.Context, _ *pb.Empty) (*pb.FlagListRespons
 				[ID],
 				[Code],
 				[Name],
-				[Active]
+				CASE [Active] WHEN 1 THEN 'yes' ELSE 'no' END
 			FROM [Countries]
-			WHERE [Active] = 1
+			WHERE [Flag] = 1
 		`
 		rows, err := s.db.Query(query)
 		if err != nil {
@@ -845,7 +534,7 @@ func (s *server) GetFlags(ctx context.Context, _ *pb.Empty) (*pb.FlagListRespons
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "flags", flagsJSON, 0).Err()
+		err = s.redis.Set(ctx, "Countries(Flags)", flagsJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -869,7 +558,7 @@ func (s *server) GetFlags(ctx context.Context, _ *pb.Empty) (*pb.FlagListRespons
 
 func (s *server) GetTypes(ctx context.Context, _ *pb.Empty) (*pb.TypesResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "Type").Result()
+	val, err := s.redis.Get(ctx, "ShipTypes").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -905,7 +594,7 @@ func (s *server) GetTypes(ctx context.Context, _ *pb.Empty) (*pb.TypesResponse, 
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "Type", TypeJSON, 0).Err()
+		err = s.redis.Set(ctx, "ShipTypes", TypeJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -927,6 +616,65 @@ func (s *server) GetTypes(ctx context.Context, _ *pb.Empty) (*pb.TypesResponse, 
 	return &pb.TypesResponse{Items: Type}, nil
 }
 
+func (s *server) GetAreas(ctx context.Context, _ *pb.Empty) (*pb.AreasResponse, error) {
+	// Попробуем получить данные из Redis
+	val, err := s.redis.Get(ctx, "NavigationsArea").Result()
+	if err != nil {
+		// Данные не найдены в кэше, запрашиваем из базы данных
+		query := `
+			SELECT
+				[ID],
+                [Name]
+            FROM [dbo].[NavigationsArea]
+		`
+		rows, err := s.db.Query(query)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+
+		var Areas []*pb.Areas
+		for rows.Next() {
+			var f pb.Areas
+			if err := rows.Scan(&f.ID, &f.Name); err != nil {
+				return nil, err
+			}
+			Areas = append(Areas, &f)
+		}
+
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+
+		// Сериализуем данные в JSON перед сохранением в Redis
+		AreasJSON, err := json.Marshal(Areas)
+		if err != nil {
+			log.Printf("Ошибка при сериализации данных: %v", err)
+			return nil, err
+		}
+
+		err = s.redis.Set(ctx, "NavigationsArea", AreasJSON, 0).Err()
+		if err != nil {
+			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
+		}
+
+		return &pb.AreasResponse{Items: Areas}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	// Данные найдены в кэше, десериализуем их
+	var Areas []*pb.Areas
+	err = json.Unmarshal([]byte(val), &Areas)
+	if err != nil {
+		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
+		return nil, err
+	}
+
+	// Возвращаем данные из кэша
+	return &pb.AreasResponse{Items: Areas}, nil
+}
+
 func (s *server) GetClasses(ctx context.Context, _ *pb.Empty) (*pb.ClassesResponse, error) {
 	// Попробуем получить данные из Redis
 	val, err := s.redis.Get(ctx, "Classes").Result()
@@ -936,6 +684,7 @@ func (s *server) GetClasses(ctx context.Context, _ *pb.Empty) (*pb.ClassesRespon
 			SELECT 
 				[Code],
         		[Name],
+				[ClassCode],
         		CASE [Active] WHEN 1 THEN 'yes' ELSE 'no' END
       		FROM [dbo].[Classes]
 		`
@@ -948,7 +697,7 @@ func (s *server) GetClasses(ctx context.Context, _ *pb.Empty) (*pb.ClassesRespon
 		var Classes []*pb.Classes
 		for rows.Next() {
 			var f pb.Classes
-			if err := rows.Scan(&f.Code, &f.Name, &f.Active); err != nil {
+			if err := rows.Scan(&f.Code, &f.Name, &f.ClassCode, &f.Active); err != nil {
 				return nil, err
 			}
 			Classes = append(Classes, &f)
@@ -989,7 +738,7 @@ func (s *server) GetClasses(ctx context.Context, _ *pb.Empty) (*pb.ClassesRespon
 
 func (s *server) GetCertificateCodes(ctx context.Context, _ *pb.Empty) (*pb.CertificateCodesResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "CertificateCode").Result()
+	val, err := s.redis.Get(ctx, "CertificateCodes").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -1025,7 +774,7 @@ func (s *server) GetCertificateCodes(ctx context.Context, _ *pb.Empty) (*pb.Cert
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "CertificateCode", CertificateCodeJSON, 0).Err()
+		err = s.redis.Set(ctx, "CertificateCodes", CertificateCodeJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -1049,7 +798,7 @@ func (s *server) GetCertificateCodes(ctx context.Context, _ *pb.Empty) (*pb.Cert
 
 func (s *server) GetConventions(ctx context.Context, _ *pb.Empty) (*pb.ConventionsListResponse, error) {
 	// Проверяем, есть ли данные в кэше Redis
-	val, err := s.redis.Get(ctx, "conventions").Result()
+	val, err := s.redis.Get(ctx, "DeficiencyConventions").Result()
 	if err == redis.Nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -1085,7 +834,7 @@ func (s *server) GetConventions(ctx context.Context, _ *pb.Empty) (*pb.Conventio
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "conventions", conventionsJSON, 0).Err()
+		err = s.redis.Set(ctx, "DeficiencyConventions", conventionsJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -1167,37 +916,19 @@ func (s *server) GetReferences(ctx context.Context, _ *pb.Empty) (*pb.References
 	return &pb.ReferencesResponse{Items: Reference}, nil
 }
 
-func (s *server) GetDeficiencyGroups(ctx context.Context, AuthUserName *pb.GetDeficiencyGroup) (*pb.DeficiencyGroupsResponse, error) {
+func (s *server) GetDeficiencyGroups(ctx context.Context, _ *pb.Empty) (*pb.DeficiencyGroupsResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "DeficiencyGroup").Result()
+	val, err := s.redis.Get(ctx, "DeficiencyGroups").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
-			DECLARE @ILO BIT = (SELECT TOP(1)
-									ISNULL(ILO,0)
-								FROM [dbo].[AccessToAuthorities] [t1] 
-                                    INNER JOIN [dbo].[Countries] [t2] ON [t1].[Authority] = [t2].[ID]  
-                         WHERE [Login] = @AuthUserName 
-						 	AND [ILO] = 1)
-
- 			DECLARE @BallastWater BIT = (SELECT TOP(1)
-											ISNULL(BallastWater,0)
-										FROM [dbo].[AccessToAuthorities] [t1] 
-                                            INNER JOIN [dbo].[Countries] [t2] ON [t1].[Authority] = [t2].[ID]  
-                        				WHERE [Login] = @AuthUserName 
-											AND [BallastWater] = 1)
 			SELECT 
 				[Code],
-        		[Name],
-        		CASE 
-					WHEN [Active]=1 AND (LEFT(Code,2)!='18' AND Code!=148 )THEN 'yes' 
-                	WHEN [Active]=1 AND LEFT(Code,2)='18' AND @ILO=1 THEN 'yes' 
-					WHEN [Active]=1 AND Code=148 AND @BallastWater=1 THEN 'yes' ELSE 'no' END '@Active'
-      		FROM [dbo].[DeficiencyGroups]
+                [Name],
+                CASE [Active] WHEN 1 THEN 'yes' ELSE 'no' END
+            FROM [dbo].[DeficiencyGroups]
 		`
-		rows, err := s.db.QueryContext(ctx, query,
-			sql.Named("AuthUserName", AuthUserName.Login),
-		)
+		rows, err := s.db.Query(query)
 		if err != nil {
 			return nil, err
 		}
@@ -1223,7 +954,7 @@ func (s *server) GetDeficiencyGroups(ctx context.Context, AuthUserName *pb.GetDe
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "DeficiencyGroup", DeficiencyGroupJSON, 0).Err()
+		err = s.redis.Set(ctx, "DeficiencyGroups", DeficiencyGroupJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -1245,42 +976,23 @@ func (s *server) GetDeficiencyGroups(ctx context.Context, AuthUserName *pb.GetDe
 	return &pb.DeficiencyGroupsResponse{Items: DeficiencyGroup}, nil
 }
 
-func (s *server) GetDeficiencyCodes(ctx context.Context, AuthUserName *pb.GetDeficiencyCode) (*pb.DeficiencyCodesResponse, error) {
+func (s *server) GetDeficiencyCodes(ctx context.Context, _ *pb.Empty) (*pb.DeficiencyCodesResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "DeficiencyCode").Result()
+	val, err := s.redis.Get(ctx, "DeficiencyCodes").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
-			DECLARE @ILO BIT = (SELECT TOP(1)
-									ISNULL(ILO,0)
-								FROM [dbo].[AccessToAuthorities] [t1] 
-                                    INNER JOIN [dbo].[Countries] [t2] ON [t1].[Authority] = [t2].[ID]  
-                         WHERE [Login] = @AuthUserName 
-						 	AND [ILO] = 1)
-
- 			DECLARE @BallastWater BIT = (SELECT TOP(1)
-											ISNULL(BallastWater,0)
-										FROM [dbo].[AccessToAuthorities] [t1] 
-                                            INNER JOIN [dbo].[Countries] [t2] ON [t1].[Authority] = [t2].[ID]  
-                        				WHERE [Login] = @AuthUserName 
-											AND [BallastWater] = 1)
 			SELECT 
 				[Code],
-        		[Name],
-        		[DefaultConvention],
-        		[Convention1],
-        		[Convention2],
-        		[Convention3],
-          		CASE 
-					WHEN [Active]=1 AND ((Code NOT IN (01139,01140,01218,01219,01220,01221,01329,01330,01331,01336,01337,/*Балласт*/01136/*Балласт*/)) AND (LEFT(Code,2)!='18') AND (LEFT(Code,3)!='148')) THEN 'yes' 
-                	WHEN [Active]=1 AND ((Code IN (01139,01140,01218,01219,01220,01221,01329,01330,01331,01336,01337)) OR (LEFT(Code,2)='18')) AND @ILO=1 THEN 'yes' 
-					WHEN [Active]=1 AND ((Code IN (01136)) OR (LEFT(Code,3)='148')) AND @BallastWater=1 THEN 'yes' 
-           		ELSE 'no' END
-      		FROM [dbo].[DeficiencyCodes]
+                [Name],
+                [DefaultConvention],
+                [Convention1],
+                [Convention2],
+                [Convention3],
+                CASE [Active] WHEN 1 THEN 'yes' ELSE 'no' END
+            FROM [dbo].[DeficiencyCodes]
 		`
-		rows, err := s.db.QueryContext(ctx, query,
-			sql.Named("AuthUserName", AuthUserName.Login),
-		)
+		rows, err := s.db.Query(query)
 		if err != nil {
 			return nil, err
 		}
@@ -1332,7 +1044,7 @@ func (s *server) GetDeficiencyCodes(ctx context.Context, AuthUserName *pb.GetDef
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "DeficiencyCode", DeficiencyCodeJSON, 0).Err()
+		err = s.redis.Set(ctx, "DeficiencyCodes", DeficiencyCodeJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -1354,30 +1066,19 @@ func (s *server) GetDeficiencyCodes(ctx context.Context, AuthUserName *pb.GetDef
 	return &pb.DeficiencyCodesResponse{Items: DeficiencyCode}, nil
 }
 
-func (s *server) GetDeficiencyActions(ctx context.Context, AuthUserName *pb.GetDeficiencyAction) (*pb.DeficiencyActionsResponse, error) {
+func (s *server) GetDeficiencyActions(ctx context.Context, _ *pb.Empty) (*pb.DeficiencyActionsResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "DeficiencyAction").Result()
+	val, err := s.redis.Get(ctx, "DeficiencyActions").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
-			DECLARE @ILO BIT = (SELECT TOP(1)
-									ISNULL(ILO,0)
-								FROM [dbo].[AccessToAuthorities] [t1] 
-                                    INNER JOIN [dbo].[Countries] [t2] ON [t1].[Authority] = [t2].[ID]  
-                         WHERE [Login] = @AuthUserName 
-						 	AND [ILO] = 1)
-
- 			SELECT
+			SELECT 
 				[Code],
-        		[Name],
-        		CASE 
-					WHEN [Active]=1 AND Code!=49 THEN 'yes'
-                	WHEN [Active]=1 AND Code=49 AND @ILO=1 THEN 'yes' ELSE 'no' END
-      		FROM [dbo].[DeficiencyActions]
+                [Name],
+                CASE [Active] WHEN 1 THEN 'yes' ELSE 'no' END
+            FROM [dbo].[DeficiencyActions]
 		`
-		rows, err := s.db.QueryContext(ctx, query,
-			sql.Named("AuthUserName", AuthUserName.Login),
-		)
+		rows, err := s.db.Query(query)
 		if err != nil {
 			return nil, err
 		}
@@ -1403,7 +1104,7 @@ func (s *server) GetDeficiencyActions(ctx context.Context, AuthUserName *pb.GetD
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "DeficiencyAction", DeficiencyActionJSON, 0).Err()
+		err = s.redis.Set(ctx, "DeficiencyActions", DeficiencyActionJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -1425,139 +1126,9 @@ func (s *server) GetDeficiencyActions(ctx context.Context, AuthUserName *pb.GetD
 	return &pb.DeficiencyActionsResponse{Items: DeficiencyAction}, nil
 }
 
-func (s *server) GetDistrictsUser(ctx context.Context, AuthUserName *pb.GetDistrictUser) (*pb.DistrictsUserResponse, error) {
-	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "DistrictsUser").Result()
-	if err != nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-			SELECT DISTINCT
-				[t1].[ID],
-				[t1].[Name],
-				[t5].[Code],
-				COALESCE([t2].[Office], '')
-			FROM [Districts] [t1]
-				LEFT JOIN [DistrictsOffices] 	[t2] ON [t2].[District] = [t1].[ID]
-				INNER JOIN [DistrictsPorts] 	[t3] ON [t3].[District] = [t1].[ID]
-				INNER JOIN [Ports] 				[t4] ON [t4].[ID] = [t3].[Port]
-				INNER JOIN [Countries] 			[t5] ON [t5].[ID] = [t4].[Country]
-				INNER JOIN [AccessToDistricts] 	[t6] ON [t6].[Login] = @AuthUserName 
-															AND [t6].[District] = [t1].[ID]
-		`
-		rows, err := s.db.QueryContext(ctx, query,
-			sql.Named("AuthUserName", AuthUserName.Login),
-		)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var DistrictsUser []*pb.DistrictsUser
-		for rows.Next() {
-			var f pb.DistrictsUser
-			if err := rows.Scan(&f.ID, &f.Name, &f.Country, &f.Office); err != nil {
-				return nil, err
-			}
-			DistrictsUser = append(DistrictsUser, &f)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		DistrictsUserJSON, err := json.Marshal(DistrictsUser)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "DistrictsUser", DistrictsUserJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.DistrictsUserResponse{Items: DistrictsUser}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var DistrictsUser []*pb.DistrictsUser
-	err = json.Unmarshal([]byte(val), &DistrictsUser)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.DistrictsUserResponse{Items: DistrictsUser}, nil
-}
-
-func (s *server) GetAnnex2Items(ctx context.Context, _ *pb.Empty) (*pb.Annex2ItemsResponse, error) {
-	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "Annex2Items").Result()
-	if err != nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-			SELECT 
-				[Group],
-	  			[Item],
-	  			[Name]
-			FROM [dbo].[RI_Annex2_Items]
-			WHERE [Actual] = 1
-		`
-		rows, err := s.db.Query(query)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var Annex2Items []*pb.Annex2Items
-		for rows.Next() {
-			var f pb.Annex2Items
-			if err := rows.Scan(&f.Group, &f.Item, &f.Name); err != nil {
-				return nil, err
-			}
-			Annex2Items = append(Annex2Items, &f)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		Annex2ItemsJSON, err := json.Marshal(Annex2Items)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "Annex2Items", Annex2ItemsJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.Annex2ItemsResponse{Items: Annex2Items}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var Annex2Items []*pb.Annex2Items
-	err = json.Unmarshal([]byte(val), &Annex2Items)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.Annex2ItemsResponse{Items: Annex2Items}, nil
-}
-
 func (s *server) GetCic(ctx context.Context, _ *pb.Empty) (*pb.CicResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "Cic").Result()
+	val, err := s.redis.Get(ctx, "cic.Title(CIC)").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
@@ -1594,7 +1165,7 @@ func (s *server) GetCic(ctx context.Context, _ *pb.Empty) (*pb.CicResponse, erro
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "Cic", CicJSON, 0).Err()
+		err = s.redis.Set(ctx, "cic.Title(CIC)", CicJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
@@ -1616,77 +1187,17 @@ func (s *server) GetCic(ctx context.Context, _ *pb.Empty) (*pb.CicResponse, erro
 	return &pb.CicResponse{Items: Cic}, nil
 }
 
-func (s *server) GetFic(ctx context.Context, _ *pb.Empty) (*pb.FicResponse, error) {
+func (s *server) GetInspectionActions(ctx context.Context, _ *pb.Empty) (*pb.InspectionActionsResponse, error) {
 	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "Fic").Result()
-	if err != nil {
-		// Данные не найдены в кэше, запрашиваем из базы данных
-		query := `
-			SELECT 
-				[ID],
-				[Name],
-				[From],
-				[To]
-  			FROM [cic].[FICTitle]
-		`
-		rows, err := s.db.Query(query)
-		if err != nil {
-			return nil, err
-		}
-		defer rows.Close()
-
-		var Fic []*pb.Fic
-		for rows.Next() {
-			var f pb.Fic
-			if err := rows.Scan(&f.ID, &f.Name, &f.From, &f.To); err != nil {
-				return nil, err
-			}
-			Fic = append(Fic, &f)
-		}
-
-		if err := rows.Err(); err != nil {
-			return nil, err
-		}
-
-		// Сериализуем данные в JSON перед сохранением в Redis
-		FicJSON, err := json.Marshal(Fic)
-		if err != nil {
-			log.Printf("Ошибка при сериализации данных: %v", err)
-			return nil, err
-		}
-
-		err = s.redis.Set(ctx, "Fic", FicJSON, 0).Err()
-		if err != nil {
-			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
-		}
-
-		return &pb.FicResponse{Items: Fic}, nil
-	} else if err != nil {
-		return nil, err
-	}
-
-	// Данные найдены в кэше, десериализуем их
-	var Fic []*pb.Fic
-	err = json.Unmarshal([]byte(val), &Fic)
-	if err != nil {
-		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
-		return nil, err
-	}
-
-	// Возвращаем данные из кэша
-	return &pb.FicResponse{Items: Fic}, nil
-}
-
-func (s *server) GetECertificateStatuses(ctx context.Context, _ *pb.Empty) (*pb.ECertificateStatusesResponse, error) {
-	// Попробуем получить данные из Redis
-	val, err := s.redis.Get(ctx, "ECertificateStatus").Result()
+	val, err := s.redis.Get(ctx, "InspectionActions").Result()
 	if err != nil {
 		// Данные не найдены в кэше, запрашиваем из базы данных
 		query := `
 			SELECT 
 				[Code],
-				[Name]
-		  FROM [dbo].[ECertificatesStatusCode]
+                [Name],
+                CASE [Active] WHEN 1 THEN 'yes' ELSE 'no' END
+            FROM [dbo].[InspectionActions]
 		`
 		rows, err := s.db.Query(query)
 		if err != nil {
@@ -1694,13 +1205,13 @@ func (s *server) GetECertificateStatuses(ctx context.Context, _ *pb.Empty) (*pb.
 		}
 		defer rows.Close()
 
-		var ECertificateStatus []*pb.ECertificateStatus
+		var InspectionActions []*pb.InspectionActions
 		for rows.Next() {
-			var f pb.ECertificateStatus
-			if err := rows.Scan(&f.Code, &f.Name); err != nil {
+			var f pb.InspectionActions
+			if err := rows.Scan(&f.Code, &f.Name, &f.Active); err != nil {
 				return nil, err
 			}
-			ECertificateStatus = append(ECertificateStatus, &f)
+			InspectionActions = append(InspectionActions, &f)
 		}
 
 		if err := rows.Err(); err != nil {
@@ -1708,32 +1219,146 @@ func (s *server) GetECertificateStatuses(ctx context.Context, _ *pb.Empty) (*pb.
 		}
 
 		// Сериализуем данные в JSON перед сохранением в Redis
-		ECertificateStatusJSON, err := json.Marshal(ECertificateStatus)
+		InspectionActionsJSON, err := json.Marshal(InspectionActions)
 		if err != nil {
 			log.Printf("Ошибка при сериализации данных: %v", err)
 			return nil, err
 		}
 
-		err = s.redis.Set(ctx, "ECertificateStatus", ECertificateStatusJSON, 0).Err()
+		err = s.redis.Set(ctx, "InspectionActions", InspectionActionsJSON, 0).Err()
 		if err != nil {
 			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
 		}
 
-		return &pb.ECertificateStatusesResponse{Items: ECertificateStatus}, nil
+		return &pb.InspectionActionsResponse{Items: InspectionActions}, nil
 	} else if err != nil {
 		return nil, err
 	}
 
 	// Данные найдены в кэше, десериализуем их
-	var ECertificateStatus []*pb.ECertificateStatus
-	err = json.Unmarshal([]byte(val), &ECertificateStatus)
+	var InspectionActions []*pb.InspectionActions
+	err = json.Unmarshal([]byte(val), &InspectionActions)
 	if err != nil {
 		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
 		return nil, err
 	}
 
 	// Возвращаем данные из кэша
-	return &pb.ECertificateStatusesResponse{Items: ECertificateStatus}, nil
+	return &pb.InspectionActionsResponse{Items: InspectionActions}, nil
+}
+
+func (s *server) GetUserPorts(ctx context.Context, AuthUserName *pb.UserPortsName) (*pb.UserPortsResponse, error) {
+	// Проверяем, есть ли данные в кэше Redis
+	val, err := s.redis.Get(ctx, "Ports(UserPorts)").Result()
+	if err == redis.Nil {
+		// Данные не найдены в кэше, запрашиваем из базы данных
+		query := `
+			IF EXISTS (SELECT 1 FROM [dbo].[Users] WHERE Login = @AuthUserName AND Admin = 1)	
+					SELECT		
+						[ID],
+						[Code],
+						[Name]
+					FROM [dbo].[Ports] T1
+						INNER JOIN [dbo].[PortsMOUs] [t2] ON [t1].[ID] = [t2].[Port]
+					WHERE [Active] = 1 
+					UNION
+					SELECT 
+						'0',
+						'0',
+						'-- Все --'
+					ORDER BY [Name] ASC
+			ELSE 
+				IF EXISTS (SELECT 1 FROM [dbo].[UsersRights] WHERE Login = @AuthUserName)
+					IF(SELECT Authority FROM UsersRights WHERE Login = @AuthUserName) = 1144
+						SELECT 
+							T2.ID,
+							T2.Code,
+							T2.Name
+						FROM Ports t2
+						WHERE Country = 1144
+						UNION
+						SELECT 
+							'0',
+							'0',
+							'-- Все --'
+					IF (SELECT [District] FROM [UsersRights] WHERE [Login] = @AuthUserName) IS NOT NULL
+						SELECT 
+							T4.ID,
+							T4.Code,
+							T4.Name
+						FROM [UsersRights] t1 
+							INNER JOIN Districts t2 ON t2.ID = T1.District and t2.Active = 1
+							INNER JOIN DistrictsPorts t3 ON t2.ID = t3.District
+							INNER JOIN	[dbo].[Ports] T4 ON T4.ID = t3.Port
+						WHERE T1.Login = @AuthUserName
+						UNION
+						SELECT 
+							'0',
+							'0',
+							'-- Все --'
+						ORDER BY	T4.Name ASC
+					IF (SELECT [Port] FROM [UsersRights] WHERE [Login] = @AuthUserName) IS NOT NULL
+						SELECT		T2.ID AS '@ID', T2.Code AS '@Code', T2.Name AS '@Name'
+						FROM		[dbo].[UsersRights] T1
+						INNER JOIN	[dbo].[Ports] T2 ON T2.ID = T1.Port
+						INNER JOIN  [dbo].[PortsMOUs] T3 ON T2.[ID] = T3.[Port]
+						WHERE		T1.Login = @AuthUserName
+						UNION
+						SELECT 
+							'0',
+							'0',
+							'-- Все --'
+						ORDER BY	Name ASC
+		`
+		rows, err := s.db.QueryContext(ctx, query,
+			sql.Named("AuthUserName", AuthUserName.Login),
+		)
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+
+		var UserPorts []*pb.UserPorts
+		for rows.Next() {
+			var p pb.UserPorts
+			if err := rows.Scan(&p.ID, &p.Code, &p.Name); err != nil {
+				return nil, err
+			}
+			UserPorts = append(UserPorts, &p)
+		}
+
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+
+		// Сериализуем данные в JSON перед сохранением в Redis
+		UserPortsJSON, err := json.Marshal(UserPorts)
+		if err != nil {
+			log.Printf("Ошибка при сериализации данных: %v", err)
+			return nil, err
+		}
+
+		// Сохраняем данные в Redis на 10 минут
+		err = s.redis.Set(ctx, "Ports(UserPorts)", UserPortsJSON, 10*time.Minute).Err()
+		if err != nil {
+			log.Printf("Ошибка при сохранении данных в Redis: %v", err)
+		}
+
+		return &pb.UserPortsResponse{Items: UserPorts}, nil
+	} else if err != nil {
+		return nil, err
+	}
+
+	// Данные найдены в кэше, десериализуем их
+	var UserPorts []*pb.UserPorts
+	err = json.Unmarshal([]byte(val), &UserPorts)
+	if err != nil {
+		log.Printf("Ошибка при десериализации данных из Redis: %v", err)
+		return nil, err
+	}
+
+	// Возвращаем данные из кэша
+	return &pb.UserPortsResponse{Items: UserPorts}, nil
 }
 
 func main() {
@@ -1789,10 +1414,18 @@ func main() {
 		log.Fatalf("Ошибка регистрации gRPC Gateway: %v", err)
 	}
 
+	c := cors.New(cors.Options{
+		AllowedOrigins: []string{"http://localhost:8080"}, // твой фронтенд
+		AllowedMethods: []string{"GET", "POST", "PUT", "DELETE"},
+		AllowedHeaders: []string{"Content-Type", "Authorization"},
+	})
+
+	handler := c.Handler(mux)
+
 	// Запуск HTTP сервера для gRPC Gateway (порт 8080)
 	httpServer := &http.Server{
 		Addr:    httpPort,
-		Handler: mux,
+		Handler: handler,
 	}
 
 	fmt.Println("HTTP сервер (gRPC Gateway) запущен на порту", httpPort)
